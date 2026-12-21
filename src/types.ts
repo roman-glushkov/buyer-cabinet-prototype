@@ -1,7 +1,8 @@
 export type ItemStatus = "matched" | "pending";
 export type PaymentStatus = "paid" | "unpaid";
 
-export interface OrderItem {
+/** Исходная товарная позиция. Производные суммы в корзине не хранятся. */
+export interface CartItem {
   id: number;
   clientName: string;
   supplierName: string | null;
@@ -9,18 +10,23 @@ export interface OrderItem {
   quantity: number;
   unit: string;
   unitPriceKopecks: number | null;
-  lineTotalKopecks: number | null;
   shippingEta: string | null;
   status: ItemStatus;
 }
 
-export interface Order {
-  number: string;
+/** Данные корзины: метаданные заявки и редактируемый список позиций. */
+export interface Cart {
+  orderNumber: string;
   paymentStatus: PaymentStatus;
-  processedCount: number;
-  totalCount: number;
   currency: "RUB";
-  totalKopecks: number;
+  items: CartItem[];
+}
+
+/** Алиас для мест, где удобнее использовать имя CartData. */
+export type CartData = Cart;
+
+/** Единственные данные, которые хранятся в src/data/order.json. */
+export interface OrderHeader {
   payer: {
     name: string;
     inn: string;
@@ -37,8 +43,23 @@ export interface Order {
     isTraining: boolean;
     note: string;
   };
-  items: OrderItem[];
   processingNote: string;
+}
+
+/** Представление позиции для UI. lineTotalKopecks вычисляется buildOrder(). */
+export interface OrderItem extends CartItem {
+  lineTotalKopecks: number | null;
+}
+
+/** Полная модель заказа, собираемая из Cart + OrderHeader. */
+export interface Order extends OrderHeader {
+  number: string;
+  paymentStatus: PaymentStatus;
+  processedCount: number;
+  totalCount: number;
+  currency: "RUB";
+  totalKopecks: number;
+  items: OrderItem[];
 }
 
 export interface WorkflowStep {

@@ -1,14 +1,17 @@
 {
   "name": "buyer-cabinet-prototype",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:all": "concurrently -k -n VITE,API -c blue,green \"vite\" \"npm run start:server\"",
+    "start:server": "node server/index.mjs"
   },
   "dependencies": {
+    "express": "^4.21.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -16,14 +19,8 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
     "typescript": "~5.7.2",
     "vite": "^6.0.7"
-  },
-  "scripts": {
-  "dev": "vite",
-  "build": "vite build",
-  "preview": "vite preview",
-  "sync": "node scripts/sync-order.mjs",
-  "dev:sync": "node scripts/sync-order.mjs && vite"
-}
+  }
 }

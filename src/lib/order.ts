@@ -1,6 +1,5 @@
-import cartData from "../data/cart.json";
 import orderMeta from "../data/order.json";
-import type { Order, OrderItem } from "../types";
+import type { Cart, Order, OrderHeader, OrderItem } from "../types";
 
 export const CURRENT_STAGE = 1; // «Подбор товаров»
 
@@ -14,13 +13,12 @@ export const workflow = [
   {
     title: "Подбор товаров",
     description:
-      "Подбираем товары поставщиков и проверяем наличие. Уже готовы 9 из 10 позиций.",
+      "Подбираем товары поставщиков и проверяем наличие по всем позициям заявки.",
     icon: "search" as const,
   },
   {
     title: "Предложение готово",
-    description:
-      "Сформировано предложение по подобранным позициям. Осталась одна позиция.",
+    description: "Сформировано предложение по подобранным позициям.",
     icon: "package" as const,
   },
   {
@@ -31,57 +29,73 @@ export const workflow = [
   },
 ];
 
-type CartItem = Omit<OrderItem, "lineTotalKopecks">;
+const defaultOrderHeader = orderMeta as OrderHeader;
 
 /**
- * Пересчитывает заявку из корзины:
- * - lineTotalKopecks = quantity * unitPriceKopecks (только для matched)
- * - totalKopecks = сумма lineTotalKopecks по matched
- * - processedCount / totalCount
- * - paymentStatus
+ * Строит отображаемую заявку из актуальной корзины и неизменяемой шапки.
+ * Все денежные значения хранятся и считаются в копейках.
+ * Ноль в количестве означает удаление позиции, pending не участвует в сумме.
  */
-export function buildOrder(): Order {
-  const cartItems = (cartData.items as CartItem[]).map<OrderItem>((item) => {
-    if (item.status !== "matched" || item.unitPriceKopecks == null) {
-      return { ...item, lineTotalKopecks: null };
-    }
-    return {
-      ...item,
-      lineTotalKopecks: item.quantity * item.unitPriceKopecks,
-    };
-  });
+export function buildOrder(
+  cart: Cart,
+  header: OrderHeader = defaultOrderHeader
+): Order {
+  const items: OrderItem[] = cart.items
+    .filter(
+      (item) =>
+        Number.isFinite(item.quantity) &&
+        item.quantity > 0 &&
+        Number.isInteger(item.id)
+    )
+    .map((item) => {
+      const hasMatchedPrice =
+        item.status === "matched" &&
+        item.unitPriceKopecks !== null &&
+        Number.isFinite(item.unitPriceKopecks) &&
+        item.unitPriceKopecks >= 0;
 
-  const matched = cartItems.filter(
-    (item) => item.status === "matched" && item.lineTotalKopecks != null
-  );
-  const totalKopecks = matched.reduce(
+      return {
+        ...item,
+        lineTotalKopecks: hasMatchedPrice
+          ? Math.round(item.quantity * (item.unitPriceKopecks as number))
+          : null,
+      };
+    });
+
+  const processedCount = items.filter(
+    (item) => item.status === "matched"
+  ).length;
+
+  const totalKopecks = items.reduce(
     (sum, item) => sum + (item.lineTotalKopecks ?? 0),
     0
   );
 
   return {
-    number: cartData.orderNumber,
-    paymentStatus: cartData.paymentStatus as "paid" | "unpaid",
-    processedCount: matched.length,
-    totalCount: cartItems.length,
+    ...header,
+    number: cart.orderNumber,
+    paymentStatus: cart.paymentStatus,
+    processedCount,
+    totalCount: items.length,
     currency: "RUB",
     totalKopecks,
-    payer: orderMeta.payer,
-    invoice: orderMeta.invoice,
-    items: cartItems,
-    processingNote: orderMeta.processingNote,
+    items,
   };
 }
 
 export function getOrderStats(order: Order) {
   const matched = order.items.filter((item) => item.status === "matched");
   const pending = order.items.filter((item) => item.status === "pending");
+
   return {
     matched,
     pending,
-    matchedCount: matched.length,
+    matchedCount: order.processedCount,
     pendingCount: pending.length,
-    progressPercent: Math.round((matched.length / order.totalCount) * 100),
+    progressPercent:
+      order.totalCount > 0
+        ? Math.round((order.processedCount / order.totalCount) * 100)
+        : 0,
     isPaid: order.paymentStatus === "paid",
   };
 }
