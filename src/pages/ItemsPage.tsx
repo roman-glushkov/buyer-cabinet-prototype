@@ -131,15 +131,16 @@ function ProductImage({
   id: number;
   mobile?: boolean;
 }) {
+  const base = import.meta.env.BASE_URL;
   return (
     <img
       className={mobile ? "mobile-product-image" : "product-thumb"}
-      src={`/products/product-${id}.jpeg`}
+      src={`${base}products/product-${id}.jpeg`}
       alt=""
       loading="lazy"
       onError={(event) => {
         event.currentTarget.onerror = null;
-        event.currentTarget.src = "/products/product-10.jpeg";
+        event.currentTarget.src = `${base}products/product-10.jpeg`;
       }}
     />
   );

@@ -18,7 +18,6 @@ export function DocumentsPage({
   const matchedCount = order.items.filter(
     (item) => item.status === "matched"
   ).length;
-  const pendingItems = order.items.filter((item) => item.status === "pending");
 
   async function downloadCurrentInvoice() {
     if (isGenerating) return;
