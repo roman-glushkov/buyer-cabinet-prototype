@@ -23,8 +23,9 @@ function isFontVfs(value: unknown): value is Record<string, string> {
   const entries = Object.entries(value as Record<string, unknown>);
   return (
     entries.length > 0 &&
-    entries.every(([filename, contents]) =>
-      /\.(ttf|otf|woff2?)$/i.test(filename) && typeof contents === "string"
+    entries.every(
+      ([filename, contents]) =>
+        /\.(ttf|otf|woff2?)$/i.test(filename) && typeof contents === "string"
     )
   );
 }
@@ -99,8 +100,15 @@ export async function generateInvoicePdf(order: Order): Promise<void> {
         { text: "Поставщик: ООО Учебный поставщик (вымышленная организация)." },
         { text: `Плательщик: ${order.payer.name}` },
         { text: `ИНН ${order.payer.inn} / КПП ${order.payer.kpp}` },
-        { text: `${order.payer.address || "Адрес не указан"} / ${order.payer.email}` },
-        { text: "Банковские реквизиты не указаны: документ учебный.", color: "#78879A" },
+        {
+          text: `${order.payer.address || "Адрес не указан"} / ${
+            order.payer.email
+          }`,
+        },
+        {
+          text: "Банковские реквизиты не указаны: документ учебный.",
+          color: "#78879A",
+        },
       ],
       style: "requisites",
       margin: [0, 0, 0, 18],
@@ -142,28 +150,32 @@ export async function generateInvoicePdf(order: Order): Promise<void> {
 
   if (pending.length > 0) {
     content.push({
-      text: pending.map((item) =>
-        `Позиция ${item.id}: ${item.clientName}, ${item.quantity} ${item.unit} — ожидает подбора, в счёт и итог не включена.`
-      ).join("\n"),
-      style: "pendingNote",
+      text: pending
+        .map(
+          (item) =>
+            `Позиция ${item.id}: ${item.clientName}, ${item.quantity} ${item.unit} — ожидает подбора, в счёт и итог не включена.`
+        )
+        .join("\n"),
+      style: "smallNote",
       margin: [0, 0, 0, 8],
     });
   }
 
   content.push({
-    text: `В счёт включены только ${matched.length} подобранных позиций. ${pending.length === 0 ? "Все позиции заявки подобраны." : "Ожидающие подбора позиции не включены в таблицу и итог."}`,
+    text: `В счёт включены только ${matched.length} подобранных позиций. ${
+      pending.length === 0
+        ? "Все позиции заявки подобраны."
+        : "Ожидающие подбора позиции не включены в таблицу и итог."
+    }`,
     style: "smallNote",
     margin: [0, 0, 0, 6],
   });
   content.push({
-    text: `Статус оплаты: ${order.paymentStatus === "paid" ? "оплачено" : "не оплачено"}.`,
+    text: `Статус оплаты: ${
+      order.paymentStatus === "paid" ? "оплачено" : "не оплачено"
+    }.`,
     style: "smallNote",
     margin: [0, 0, 0, 0],
-  });
-  content.push({
-    text: "Учебный документ / Вымышленные реквизиты / Не для реальных платежей",
-    style: "footer",
-    margin: [0, 24, 0, 0],
   });
 
   const definition = {
@@ -213,16 +225,6 @@ export async function generateInvoicePdf(order: Order): Promise<void> {
         fontSize: 8,
         color: "#66778F",
         lineHeight: 1.3,
-      },
-      pendingNote: {
-        fontSize: 8,
-        color: "#8A681F",
-        fillColor: "#FFF8E9",
-        lineHeight: 1.35,
-      },
-      footer: {
-        fontSize: 8,
-        color: "#8998AB",
       },
     },
     content,
