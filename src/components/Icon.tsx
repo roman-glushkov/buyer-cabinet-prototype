@@ -122,6 +122,12 @@ export function Icon({
         <path d="M7 3v4M17 3v4M3 10h18M8 14h2M8 17h2M14 14h2" />
       </>
     ),
+    edit: (
+      <>
+        <path d="m4 16.5-.8 4.3 4.3-.8L19.6 8a2.1 2.1 0 0 0-3-3L4 17.5Z" />
+        <path d="m14.8 6.8 2.9 2.9" />
+      </>
+    ),
   };
 
   return (

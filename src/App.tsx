@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { Cart, CartItem, Order, OrderHeader, PaymentStatus } from "./types";
+import type {
+  Cart,
+  CartItem,
+  Order,
+  OrderHeader,
+  PaymentStatus,
+  PayerDetails,
+} from "./types";
 import initialCartData from "./data/cart.json";
 import resetCartData from "./data/cart.initial.json";
 import orderData from "./data/order.json";
@@ -7,10 +14,12 @@ import { Layout, type Route } from "./components/Layout";
 import { OrderPage } from "./pages/OrderPage";
 import { ItemsPage } from "./pages/ItemsPage";
 import { DocumentsPage } from "./pages/DocumentsPage";
-import { buildOrder, getOrderStats } from "./lib/order";
+import { buildOrder, getCurrentStage, getOrderStats } from "./lib/order";
 
 const ROUTES: Route[] = ["order", "items", "documents"];
 const STORAGE_KEY = "buyer-cabinet-cart-v1";
+const PAYER_STORAGE_KEY = "buyer-cabinet-payer-v1";
+const INVOICE_ISSUED_KEY = "buyer-cabinet-invoice-issued-v1";
 const CART_API_ENABLED = import.meta.env.VITE_USE_CART_API === "true";
 const INITIAL_CART = initialCartData as Cart;
 const RESET_CART = resetCartData as Cart;
@@ -73,6 +82,28 @@ function normaliseCart(value: unknown): Cart | null {
   };
 }
 
+function normalisePayer(value: unknown): PayerDetails | null {
+  if (!value || typeof value !== "object") return null;
+  const source = value as Record<string, unknown>;
+  const stringFields = ["name", "inn", "kpp", "address", "email"] as const;
+  if (stringFields.some((field) => typeof source[field] !== "string")) {
+    return null;
+  }
+
+  return {
+    name: String(source.name),
+    inn: String(source.inn),
+    kpp: String(source.kpp),
+    address: String(source.address),
+    email: String(source.email),
+    isFictional: source.isFictional !== false,
+    note:
+      typeof source.note === "string"
+        ? source.note
+        : ORDER_HEADER.payer.note,
+  };
+}
+
 function cloneCart(cart: Cart): Cart {
   return JSON.parse(JSON.stringify(cart)) as Cart;
 }
@@ -92,9 +123,31 @@ function readInitialCart(): Cart {
   return readStoredCart() ?? cloneCart(INITIAL_CART);
 }
 
+function readStoredPayer(): PayerDetails | null {
+  try {
+    const stored = window.localStorage.getItem(PAYER_STORAGE_KEY);
+    return stored ? normalisePayer(JSON.parse(stored)) : null;
+  } catch (error) {
+    console.warn("Не удалось прочитать реквизиты из localStorage:", error);
+    return null;
+  }
+}
+
+function readInvoiceIssued(): boolean {
+  try {
+    return window.localStorage.getItem(INVOICE_ISSUED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const [route, setRoute] = useState<Route>(() => parseHash());
   const [cart, setCart] = useState<Cart>(readInitialCart);
+  const [payer, setPayer] = useState<PayerDetails>(
+    () => readStoredPayer() ?? ORDER_HEADER.payer
+  );
+  const [invoiceIssued, setInvoiceIssued] = useState<boolean>(readInvoiceIssued);
   const apiQueue = useRef<Promise<void>>(Promise.resolve());
   const localChangesMade = useRef(false);
   const hadLocalCartOnLoad = useRef(readStoredCart() !== null);
@@ -119,7 +172,6 @@ export default function App() {
       if (cancelled) return;
 
       if (hadLocalCartOnLoad.current) {
-        // localStorage — источник истины для этого браузера; синхронизируем его на сервер.
         const localCart = readStoredCart();
         if (localCart) {
           const syncResponse = await fetch("/api/cart", {
@@ -128,7 +180,9 @@ export default function App() {
             body: JSON.stringify(localCart),
           });
           if (!syncResponse.ok) {
-            throw new Error(`Не удалось синхронизировать localStorage: ${syncResponse.status}`);
+            throw new Error(
+              `Не удалось синхронизировать localStorage: ${syncResponse.status}`
+            );
           }
         }
       } else if (!localChangesMade.current) {
@@ -142,13 +196,14 @@ export default function App() {
             body: JSON.stringify(newestLocalCart),
           });
           if (!syncResponse.ok) {
-            throw new Error(`Не удалось синхронизировать локальные изменения: ${syncResponse.status}`);
+            throw new Error(
+              `Не удалось синхронизировать локальные изменения: ${syncResponse.status}`
+            );
           }
         }
       }
     });
     apiQueue.current = bootstrap.catch((error) => {
-      // API необязателен: при ошибке остаёмся на локальном JSON/localStorage.
       console.warn(
         "Cart API недоступен, используется локальная корзина:",
         error
@@ -158,7 +213,6 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-    // commitCart намеренно не входит в зависимости: на старте нужна одна загрузка.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -171,14 +225,9 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  function queueApiMutation(
-    path: string,
-    method: ApiMethod,
-    body?: unknown
-  ) {
+  function queueApiMutation(path: string, method: ApiMethod, body?: unknown) {
     if (!CART_API_ENABLED) return;
 
-    // Последовательная отправка защищает от перестановки быстрых кликов +/−.
     apiQueue.current = apiQueue.current
       .then(async () => {
         const response = await fetch(path, {
@@ -192,7 +241,6 @@ export default function App() {
         }
       })
       .catch((error) => {
-        // Локальные изменения уже сохранены и не откатываются при сбое сервера.
         console.warn("Не удалось синхронизировать корзину с API:", error);
       });
   }
@@ -264,12 +312,31 @@ export default function App() {
   function resetCart() {
     const nextCart = cloneCart(RESET_CART);
     commitCart(nextCart);
-    // Дополнительный PUT используется только для необязательной файловой синхронизации.
     queueApiMutation("/api/cart", "PUT", nextCart);
   }
 
-  const order: Order = buildOrder(cart, ORDER_HEADER);
+  function savePayer(nextPayer: PayerDetails) {
+    setPayer(nextPayer);
+    try {
+      window.localStorage.setItem(PAYER_STORAGE_KEY, JSON.stringify(nextPayer));
+    } catch (error) {
+      console.warn("Не удалось сохранить реквизиты покупателя:", error);
+    }
+  }
+
+  function markInvoiceIssued() {
+    setInvoiceIssued(true);
+    try {
+      window.localStorage.setItem(INVOICE_ISSUED_KEY, "true");
+    } catch (error) {
+      console.warn("Не удалось сохранить статус формирования счёта:", error);
+    }
+  }
+
+  const activeHeader: OrderHeader = { ...ORDER_HEADER, payer };
+  const order: Order = buildOrder(cart, activeHeader);
   const { matchedCount, progressPercent, isPaid } = getOrderStats(order);
+  const currentStage = getCurrentStage(order, invoiceIssued);
 
   return (
     <Layout route={route} onNavigate={navigate}>
@@ -279,6 +346,8 @@ export default function App() {
           matchedCount={matchedCount}
           progressPercent={progressPercent}
           isPaid={isPaid}
+          currentStage={currentStage}
+          onPayerSave={savePayer}
         />
       )}
       {route === "items" && (
@@ -293,7 +362,13 @@ export default function App() {
           onReset={resetCart}
         />
       )}
-      {route === "documents" && <DocumentsPage order={order} />}
+      {route === "documents" && (
+        <DocumentsPage
+          order={order}
+          invoiceIssued={invoiceIssued}
+          onInvoiceGenerated={markInvoiceIssued}
+        />
+      )}
     </Layout>
   );
 }

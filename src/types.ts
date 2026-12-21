@@ -26,16 +26,18 @@ export interface Cart {
 export type CartData = Cart;
 
 /** Единственные данные, которые хранятся в src/data/order.json. */
+export interface PayerDetails {
+  name: string;
+  inn: string;
+  kpp: string;
+  address: string;
+  email: string;
+  isFictional: boolean;
+  note: string;
+}
+
 export interface OrderHeader {
-  payer: {
-    name: string;
-    inn: string;
-    kpp: string;
-    address: string;
-    email: string;
-    isFictional: boolean;
-    note: string;
-  };
+  payer: PayerDetails;
   invoice: {
     number: string;
     filename: string;
@@ -88,4 +90,5 @@ export type IconName =
   | "sparkles"
   | "box"
   | "wallet"
-  | "calendar";
+  | "calendar"
+  | "edit";

@@ -1,8 +1,6 @@
 import orderMeta from "../data/order.json";
 import type { Cart, Order, OrderHeader, OrderItem } from "../types";
 
-export const CURRENT_STAGE = 1; // «Подбор товаров»
-
 export const workflow = [
   {
     title: "Заявка получена",
@@ -98,4 +96,19 @@ export function getOrderStats(order: Order) {
         : 0,
     isPaid: order.paymentStatus === "paid",
   };
+}
+
+/**
+ * Вычисляет этап обработки заявки из текущей корзины.
+ * Пустая заявка остаётся на шаге регистрации; pending всегда возвращает этап подбора.
+ */
+export function getCurrentStage(order: Order, invoiceIssued: boolean): number {
+  if (order.totalCount === 0) return 0;
+
+  const { matchedCount, pendingCount } = getOrderStats(order);
+  if (pendingCount > 0) return 1;
+  if (matchedCount > 0 && (invoiceIssued || order.totalKopecks > 0)) return 3;
+  if (matchedCount > 0) return 2;
+
+  return 0;
 }
