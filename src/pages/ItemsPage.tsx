@@ -134,12 +134,12 @@ function ProductImage({
   return (
     <img
       className={mobile ? "mobile-product-image" : "product-thumb"}
-      src={`/products/product-${id}.svg`}
+      src={`/products/product-${id}.jpeg`}
       alt=""
       loading="lazy"
       onError={(event) => {
         event.currentTarget.onerror = null;
-        event.currentTarget.src = "/products/product-10.svg";
+        event.currentTarget.src = "/products/product-10.jpeg";
       }}
     />
   );
