@@ -16,7 +16,7 @@ interface ItemsPageProps {
   onQuantityChange: (id: number, quantity: number) => void;
   onPriceChange: (id: number, unitPriceKopecks: number | null) => void;
   onRemoveItem: (id: number) => void;
-  onAddItem: () => void;
+  onAddItem: (clientName: string, quantity: number) => void;
   onReset: () => void;
 }
 
@@ -276,7 +276,12 @@ export function ItemsPage({
 }: ItemsPageProps) {
   const [showAllDetails, setShowAllDetails] = useState(false);
   const [selectedItem, setSelectedItem] = useState<OrderItem | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [newClientName, setNewClientName] = useState("");
+  const [newQuantity, setNewQuantity] = useState("1");
+  const [addError, setAddError] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
+  const addDialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const pendingCount = order.totalCount - matchedCount;
 
@@ -287,6 +292,34 @@ export function ItemsPage({
 
   function closeProduct() {
     setSelectedItem(null);
+  }
+
+  function openAddModal() {
+    setNewClientName("");
+    setNewQuantity("1");
+    setAddError("");
+    setIsAddOpen(true);
+  }
+
+  function closeAddModal() {
+    setIsAddOpen(false);
+  }
+
+  function submitAddModal() {
+    const name = newClientName.trim();
+    const qty = Number(newQuantity.replace(",", "."));
+
+    if (!name) {
+      setAddError("Укажите название позиции.");
+      return;
+    }
+    if (!Number.isFinite(qty) || qty < 1 || !Number.isInteger(qty)) {
+      setAddError("Количество должно быть целым числом не меньше 1.");
+      return;
+    }
+
+    onAddItem(name, qty);
+    setIsAddOpen(false);
   }
 
   useEffect(() => {
@@ -337,6 +370,19 @@ export function ItemsPage({
     };
   }, [selectedItem]);
 
+  useEffect(() => {
+    if (!isAddOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsAddOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isAddOpen]);
+
   const renderSupplierName = (item: OrderItem, mobile = false) => (
     <button
       className={`product-name-button ${
@@ -385,7 +431,7 @@ export function ItemsPage({
             <button
               className="details-toggle"
               type="button"
-              onClick={onAddItem}
+              onClick={openAddModal}
             >
               + Добавить
             </button>
@@ -403,7 +449,7 @@ export function ItemsPage({
             <button
               className="details-toggle"
               type="button"
-              onClick={onAddItem}
+              onClick={openAddModal}
             >
               Добавить позицию
             </button>
@@ -652,6 +698,107 @@ export function ItemsPage({
           onClose={closeProduct}
           dialogRef={dialogRef}
         />
+      )}
+
+      {isAddOpen && (
+        <div
+          className="product-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeAddModal();
+          }}
+        >
+          <div
+            className="product-modal add-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-modal-title"
+            ref={addDialogRef}
+            tabIndex={-1}
+          >
+            <button
+              className="product-modal-close"
+              type="button"
+              aria-label="Закрыть окно добавления"
+              onClick={closeAddModal}
+            >
+              ×
+            </button>
+
+            <div className="add-modal-content">
+              <div className="product-modal-topline">
+                <span className="product-modal-position">НОВАЯ ПОЗИЦИЯ</span>
+                <span className="status-tag status-tag-pending">
+                  <i /> Ожидает подбора
+                </span>
+              </div>
+
+              <h2 id="add-modal-title">Добавить позицию в заявку</h2>
+              <p className="product-modal-description">
+                Укажите, что нужно подобрать, и количество. Позиция появится в
+                заявке со статусом «Ожидает подбора».
+              </p>
+
+              <div className="add-modal-fields">
+                <label className="add-modal-field">
+                  <span>Ваш запрос</span>
+                  <input
+                    className="payer-edit-input"
+                    type="text"
+                    value={newClientName}
+                    onChange={(event) => {
+                      setNewClientName(event.target.value);
+                      setAddError("");
+                    }}
+                    placeholder="Например: Тройник DN160/110 45°"
+                    autoFocus
+                  />
+                </label>
+
+                <label className="add-modal-field add-modal-field-qty">
+                  <span>Количество, шт.</span>
+                  <input
+                    className="payer-edit-input"
+                    type="number"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    value={newQuantity}
+                    onChange={(event) => {
+                      setNewQuantity(event.target.value);
+                      setAddError("");
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") submitAddModal();
+                    }}
+                  />
+                </label>
+              </div>
+
+              {addError && (
+                <div className="add-modal-error" role="alert">
+                  {addError}
+                </div>
+              )}
+
+              <div className="add-modal-actions">
+                <button
+                  className="payer-cancel-button"
+                  type="button"
+                  onClick={closeAddModal}
+                >
+                  Отмена
+                </button>
+                <button
+                  className="payer-save-button"
+                  type="button"
+                  onClick={submitAddModal}
+                >
+                  Добавить позицию
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );

@@ -48,25 +48,27 @@ function normaliseCart(value: unknown): Cart | null {
     .filter((entry): entry is Record<string, unknown> =>
       Boolean(entry && typeof entry === "object")
     )
-    .map((entry): CartItem => ({
-      id: Number(entry.id),
-      clientName: String(entry.clientName ?? "Новая позиция"),
-      supplierName:
-        typeof entry.supplierName === "string" ? entry.supplierName : null,
-      supplierSku:
-        typeof entry.supplierSku === "string" ? entry.supplierSku : null,
-      quantity: Number(entry.quantity ?? 1),
-      unit: String(entry.unit ?? "шт."),
-      unitPriceKopecks:
-        typeof entry.unitPriceKopecks === "number" &&
-        Number.isFinite(entry.unitPriceKopecks) &&
-        entry.unitPriceKopecks >= 0
-          ? Math.round(entry.unitPriceKopecks)
-          : null,
-      shippingEta:
-        typeof entry.shippingEta === "string" ? entry.shippingEta : null,
-      status: entry.status === "matched" ? "matched" : "pending",
-    }))
+    .map(
+      (entry): CartItem => ({
+        id: Number(entry.id),
+        clientName: String(entry.clientName ?? "Новая позиция"),
+        supplierName:
+          typeof entry.supplierName === "string" ? entry.supplierName : null,
+        supplierSku:
+          typeof entry.supplierSku === "string" ? entry.supplierSku : null,
+        quantity: Number(entry.quantity ?? 1),
+        unit: String(entry.unit ?? "шт."),
+        unitPriceKopecks:
+          typeof entry.unitPriceKopecks === "number" &&
+          Number.isFinite(entry.unitPriceKopecks) &&
+          entry.unitPriceKopecks >= 0
+            ? Math.round(entry.unitPriceKopecks)
+            : null,
+        shippingEta:
+          typeof entry.shippingEta === "string" ? entry.shippingEta : null,
+        status: entry.status === "matched" ? "matched" : "pending",
+      })
+    )
     .filter(
       (item) =>
         Number.isInteger(item.id) &&
@@ -98,9 +100,7 @@ function normalisePayer(value: unknown): PayerDetails | null {
     email: String(source.email),
     isFictional: source.isFictional !== false,
     note:
-      typeof source.note === "string"
-        ? source.note
-        : ORDER_HEADER.payer.note,
+      typeof source.note === "string" ? source.note : ORDER_HEADER.payer.note,
   };
 }
 
@@ -147,7 +147,8 @@ export default function App() {
   const [payer, setPayer] = useState<PayerDetails>(
     () => readStoredPayer() ?? ORDER_HEADER.payer
   );
-  const [invoiceIssued, setInvoiceIssued] = useState<boolean>(readInvoiceIssued);
+  const [invoiceIssued, setInvoiceIssued] =
+    useState<boolean>(readInvoiceIssued);
   const apiQueue = useRef<Promise<void>>(Promise.resolve());
   const localChangesMade = useRef(false);
   const hadLocalCartOnLoad = useRef(readStoredCart() !== null);
@@ -291,14 +292,17 @@ export default function App() {
     queueApiMutation(`/api/cart/items/${id}`, "DELETE");
   }
 
-  function addItem() {
+  function addItem(clientName: string, quantity: number) {
+    const trimmed = clientName.trim();
+    const safeQuantity = Math.max(1, Math.floor(Number(quantity) || 1));
+
     const nextId = Math.max(0, ...cart.items.map((item) => item.id)) + 1;
     const newItem: CartItem = {
       id: nextId,
-      clientName: `Новая позиция ${nextId} (демо)`,
+      clientName: trimmed,
       supplierName: null,
       supplierSku: null,
-      quantity: 1,
+      quantity: safeQuantity,
       unit: "шт.",
       unitPriceKopecks: null,
       shippingEta: null,
