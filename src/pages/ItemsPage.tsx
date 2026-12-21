@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 import type { Order, OrderItem } from "../types";
 import { Icon } from "../components/Icon";
 import { formatCount, formatMoney } from "../lib/format";
@@ -118,7 +124,13 @@ function QuantityEditor({
   );
 }
 
-function ProductImage({ id, mobile = false }: { id: number; mobile?: boolean }) {
+function ProductImage({
+  id,
+  mobile = false,
+}: {
+  id: number;
+  mobile?: boolean;
+}) {
   return (
     <img
       className={mobile ? "mobile-product-image" : "product-thumb"}
@@ -178,7 +190,11 @@ function ProductModal({
             <span className="product-modal-position">
               ПОЗИЦИЯ {String(item.id).padStart(2, "0")}
             </span>
-            <span className={`status-tag ${isPending ? "status-tag-pending" : "status-tag-matched"}`}>
+            <span
+              className={`status-tag ${
+                isPending ? "status-tag-pending" : "status-tag-matched"
+              }`}
+            >
               <i /> {isPending ? "Ожидает подбора" : "Подобран"}
             </span>
           </div>
@@ -186,7 +202,10 @@ function ProductModal({
           <h2 id="product-modal-title">
             {isPending ? "Поставщик ещё не предложен" : item.supplierName}
           </h2>
-          <p className="product-modal-description" id="product-modal-description">
+          <p
+            className="product-modal-description"
+            id="product-modal-description"
+          >
             {isPending
               ? "Поставщик ещё не предложен. Подбираем аналог и уточняем наличие."
               : "Предложение поставщика по исходной позиции покупателя."}
@@ -206,7 +225,9 @@ function ProductModal({
             </div>
             <div className="product-modal-detail">
               <span>Количество</span>
-              <strong>{formatCount(item.quantity)} {item.unit}</strong>
+              <strong>
+                {formatCount(item.quantity)} {item.unit}
+              </strong>
             </div>
             <div className="product-modal-detail">
               <span>Срок отгрузки</span>
@@ -220,7 +241,9 @@ function ProductModal({
                 </div>
                 <div className="product-modal-detail">
                   <span>Сумма по позиции</span>
-                  <strong className="product-modal-total">{formatMoney(item.lineTotalKopecks)}</strong>
+                  <strong className="product-modal-total">
+                    {formatMoney(item.lineTotalKopecks)}
+                  </strong>
                 </div>
               </>
             )}
@@ -229,7 +252,10 @@ function ProductModal({
           {isPending && (
             <div className="product-modal-pending-note">
               <Icon name="info" size={17} />
-              <span>Цена и сумма появятся после выбора поставщика. Эта позиция пока не входит в итог.</span>
+              <span>
+                Цена и сумма появятся после выбора поставщика. Эта позиция пока
+                не входит в итог.
+              </span>
             </div>
           )}
         </div>
@@ -268,7 +294,9 @@ export function ItemsPage({
 
     const previousFocus = document.activeElement as HTMLElement | null;
     const dialog = dialogRef.current;
-    const closeButton = dialog?.querySelector<HTMLButtonElement>(".product-modal-close");
+    const closeButton = dialog?.querySelector<HTMLButtonElement>(
+      ".product-modal-close"
+    );
     closeButton?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
@@ -311,11 +339,15 @@ export function ItemsPage({
 
   const renderSupplierName = (item: OrderItem, mobile = false) => (
     <button
-      className={`product-name-button ${mobile ? "product-name-button-mobile" : ""} ${item.status === "pending" ? "product-name-pending" : ""}`}
+      className={`product-name-button ${
+        mobile ? "product-name-button-mobile" : ""
+      } ${item.status === "pending" ? "product-name-pending" : ""}`}
       type="button"
       onClick={(event) => openProduct(item, event)}
     >
-      {item.status === "pending" ? "Поставщик ещё не предложен" : item.supplierName}
+      {item.status === "pending"
+        ? "Поставщик ещё не предложен"
+        : item.supplierName}
     </button>
   );
 
@@ -327,14 +359,18 @@ export function ItemsPage({
         <strong>Товары</strong>
       </div>
 
-      <section className="panel products-panel" id="items" aria-labelledby="items-title">
+      <section
+        className="panel products-panel"
+        id="items"
+        aria-labelledby="items-title"
+      >
         <div className="panel-heading products-heading">
           <div>
             <div className="section-kicker">ТОВАРЫ И ПРЕДЛОЖЕНИЕ</div>
             <h2 id="items-title">
-              Состав заявки <span className="count-bubble">{order.totalCount}</span>
+              Состав заявки{" "}
+              <span className="count-bubble">{order.totalCount}</span>
             </h2>
-            <p>Меняйте количество и цену — стоимость и прогресс пересчитываются автоматически.</p>
           </div>
           <div className="products-actions">
             <button
@@ -346,7 +382,11 @@ export function ItemsPage({
               <Icon name="receipt" size={15} />
               {showAllDetails ? "Скрыть артикулы" : "Показать артикулы"}
             </button>
-            <button className="details-toggle" type="button" onClick={onAddItem}>
+            <button
+              className="details-toggle"
+              type="button"
+              onClick={onAddItem}
+            >
               + Добавить
             </button>
             <button className="details-toggle" type="button" onClick={onReset}>
@@ -360,7 +400,11 @@ export function ItemsPage({
             <Icon name="package" size={32} />
             <h3>В корзине пока нет позиций</h3>
             <p>Добавьте позицию или восстановите исходную заявку.</p>
-            <button className="details-toggle" type="button" onClick={onAddItem}>
+            <button
+              className="details-toggle"
+              type="button"
+              onClick={onAddItem}
+            >
               Добавить позицию
             </button>
           </div>
@@ -381,44 +425,89 @@ export function ItemsPage({
                 </thead>
                 <tbody>
                   {order.items.map((item) => (
-                    <tr className={item.status === "pending" ? "pending-row" : ""} key={item.id}>
-                      <td className="cell-number">{String(item.id).padStart(2, "0")}</td>
-                      <td>
-                        <div className="client-product-name">{item.clientName}</div>
-                        <span className="client-product-caption">По спецификации клиента</span>
+                    <tr
+                      className={item.status === "pending" ? "pending-row" : ""}
+                      key={item.id}
+                    >
+                      <td className="cell-number">
+                        {String(item.id).padStart(2, "0")}
                       </td>
                       <td>
-                        <div className={`supplier-product ${item.status === "pending" ? "supplier-product-pending" : ""}`}>
+                        <div className="client-product-name">
+                          {item.clientName}
+                        </div>
+                        <span className="client-product-caption">
+                          По спецификации клиента
+                        </span>
+                      </td>
+                      <td>
+                        <div
+                          className={`supplier-product ${
+                            item.status === "pending"
+                              ? "supplier-product-pending"
+                              : ""
+                          }`}
+                        >
                           <button
                             className="product-preview-button"
                             type="button"
-                            aria-label={`Открыть товар: ${item.supplierName ?? item.clientName}`}
+                            aria-label={`Открыть товар: ${
+                              item.supplierName ?? item.clientName
+                            }`}
                             onClick={(event) => openProduct(item, event)}
                           >
                             <ProductImage id={item.id} />
                           </button>
                           <div className="supplier-product-copy">
-                            <span className={`status-tag ${item.status === "pending" ? "status-tag-pending" : "status-tag-matched"}`}>
-                              <i /> {item.status === "pending" ? "Ожидает подбора" : "Подобран"}
+                            <span
+                              className={`status-tag ${
+                                item.status === "pending"
+                                  ? "status-tag-pending"
+                                  : "status-tag-matched"
+                              }`}
+                            >
+                              <i />{" "}
+                              {item.status === "pending"
+                                ? "Ожидает подбора"
+                                : "Подобран"}
                             </span>
                             {renderSupplierName(item)}
-                            {showAllDetails && item.supplierSku && <small>Артикул: {item.supplierSku}</small>}
-                            {item.status === "pending" && <small>Подбираем аналог и уточняем наличие</small>}
+                            {showAllDetails && item.supplierSku && (
+                              <small>Артикул: {item.supplierSku}</small>
+                            )}
+                            {item.status === "pending" && (
+                              <small>Подбираем аналог и уточняем наличие</small>
+                            )}
                           </div>
                         </div>
                       </td>
                       <td className="quantity-cell">
-                        <QuantityEditor item={item} onChange={onQuantityChange} onRemove={onRemoveItem} />
+                        <QuantityEditor
+                          item={item}
+                          onChange={onQuantityChange}
+                          onRemove={onRemoveItem}
+                        />
                       </td>
                       <td className="numeric-cell price-cell">
-                        {item.status === "matched" ? <PriceEditor item={item} onSave={onPriceChange} /> : "—"}
+                        {item.status === "matched" ? (
+                          <PriceEditor item={item} onSave={onPriceChange} />
+                        ) : (
+                          "—"
+                        )}
                       </td>
-                      <td className="numeric-cell total-cell">{formatMoney(item.lineTotalKopecks)}</td>
+                      <td className="numeric-cell total-cell">
+                        {formatMoney(item.lineTotalKopecks)}
+                      </td>
                       <td className="eta-cell">
                         {item.shippingEta ? (
-                          <><Icon name="truck" size={14} /><span>{item.shippingEta}</span></>
+                          <>
+                            <Icon name="truck" size={14} />
+                            <span>{item.shippingEta}</span>
+                          </>
                         ) : (
-                          <span className="eta-pending"><Icon name="clock" size={14} /> Уточняется</span>
+                          <span className="eta-pending">
+                            <Icon name="clock" size={14} /> Уточняется
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -429,18 +518,36 @@ export function ItemsPage({
 
             <div className="mobile-product-list">
               {order.items.map((item) => (
-                <article className={`mobile-product-card ${item.status === "pending" ? "mobile-product-pending" : ""}`} key={item.id}>
+                <article
+                  className={`mobile-product-card ${
+                    item.status === "pending" ? "mobile-product-pending" : ""
+                  }`}
+                  key={item.id}
+                >
                   <div className="mobile-card-topline">
-                    <span className="mobile-item-number">ПОЗИЦИЯ {String(item.id).padStart(2, "0")}</span>
-                    <span className={`status-tag ${item.status === "matched" ? "status-tag-matched" : "status-tag-pending"}`}>
-                      <i /> {item.status === "matched" ? "Подобран" : "Ожидает подбора"}
+                    <span className="mobile-item-number">
+                      ПОЗИЦИЯ {String(item.id).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={`status-tag ${
+                        item.status === "matched"
+                          ? "status-tag-matched"
+                          : "status-tag-pending"
+                      }`}
+                    >
+                      <i />{" "}
+                      {item.status === "matched"
+                        ? "Подобран"
+                        : "Ожидает подбора"}
                     </span>
                   </div>
                   <div className="mobile-product-head">
                     <button
                       className="product-preview-button mobile-preview-button"
                       type="button"
-                      aria-label={`Открыть товар: ${item.supplierName ?? item.clientName}`}
+                      aria-label={`Открыть товар: ${
+                        item.supplierName ?? item.clientName
+                      }`}
                       onClick={(event) => openProduct(item, event)}
                     >
                       <ProductImage id={item.id} mobile />
@@ -454,16 +561,46 @@ export function ItemsPage({
                     <span>Предложение поставщика</span>
                     {renderSupplierName(item, true)}
                   </div>
-                  {showAllDetails && item.supplierSku && <div className="mobile-sku">Артикул: {item.supplierSku}</div>}
+                  {showAllDetails && item.supplierSku && (
+                    <div className="mobile-sku">
+                      Артикул: {item.supplierSku}
+                    </div>
+                  )}
                   <div className="mobile-facts-grid">
-                    <div><span>Количество</span><strong>{item.quantity} {item.unit}</strong></div>
-                    <div><span>Цена за ед.</span><strong>{item.status === "pending" ? "—" : formatMoney(item.unitPriceKopecks)}</strong></div>
-                    <div><span>Сумма</span><strong className="mobile-total-value">{formatMoney(item.lineTotalKopecks)}</strong></div>
-                    <div><span>Срок отгрузки</span><strong>{item.shippingEta ?? "Уточняется"}</strong></div>
+                    <div>
+                      <span>Количество</span>
+                      <strong>
+                        {item.quantity} {item.unit}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Цена за ед.</span>
+                      <strong>
+                        {item.status === "pending"
+                          ? "—"
+                          : formatMoney(item.unitPriceKopecks)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Сумма</span>
+                      <strong className="mobile-total-value">
+                        {formatMoney(item.lineTotalKopecks)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Срок отгрузки</span>
+                      <strong>{item.shippingEta ?? "Уточняется"}</strong>
+                    </div>
                   </div>
                   <div className="mobile-edit-row">
-                    <QuantityEditor item={item} onChange={onQuantityChange} onRemove={onRemoveItem} />
-                    {item.status === "matched" && <PriceEditor item={item} onSave={onPriceChange} />}
+                    <QuantityEditor
+                      item={item}
+                      onChange={onQuantityChange}
+                      onRemove={onRemoveItem}
+                    />
+                    {item.status === "matched" && (
+                      <PriceEditor item={item} onSave={onPriceChange} />
+                    )}
                   </div>
                 </article>
               ))}
@@ -482,19 +619,24 @@ export function ItemsPage({
               <strong>{pendingCount > 0 ? "Уточняется" : "—"}</strong>
             </div>
           </div>
-          <div className="totals-card-progress" aria-label={`Подобрано ${progressPercent}% позиций`}>
+          <div
+            className="totals-card-progress"
+            aria-label={`Подобрано ${progressPercent}% позиций`}
+          >
             <span style={{ width: `${progressPercent}%` }} />
           </div>
           <div className="totals-card-bottom">
             <div>
               <span className="totals-card-label">Итого</span>
-              <strong className="totals-card-total">{formatMoney(order.totalKopecks)}</strong>
+              <strong className="totals-card-total">
+                {formatMoney(order.totalKopecks)}
+              </strong>
               <small className="totals-card-note">
                 {order.totalCount > 0 && pendingCount === 0
                   ? "Все позиции подобраны"
                   : order.totalCount === 0
-                    ? "Добавьте позиции, чтобы сформировать итог"
-                    : "Итог может измениться после подбора последней позиции"}
+                  ? "Добавьте позиции, чтобы сформировать итог"
+                  : "Итог может измениться после подбора последней позиции"}
               </small>
             </div>
             <a className="totals-card-link" href="#/documents">
@@ -505,7 +647,11 @@ export function ItemsPage({
       </section>
 
       {selectedItem && (
-        <ProductModal item={selectedItem} onClose={closeProduct} dialogRef={dialogRef} />
+        <ProductModal
+          item={selectedItem}
+          onClose={closeProduct}
+          dialogRef={dialogRef}
+        />
       )}
     </>
   );

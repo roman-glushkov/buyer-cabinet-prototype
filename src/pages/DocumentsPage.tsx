@@ -15,7 +15,9 @@ export function DocumentsPage({
 }) {
   const [downloadError, setDownloadError] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const matchedCount = order.items.filter((item) => item.status === "matched").length;
+  const matchedCount = order.items.filter(
+    (item) => item.status === "matched"
+  ).length;
   const pendingItems = order.items.filter((item) => item.status === "pending");
 
   async function downloadCurrentInvoice() {
@@ -55,7 +57,9 @@ export function DocumentsPage({
             <h2>Счёт на оплату</h2>
             <p>
               № {order.invoice.number} <i /> PDF-документ <i />
-              {invoiceIssued ? "Можно скачать актуальную версию" : "Файл будет собран при скачивании"}
+              {invoiceIssued
+                ? "Можно скачать актуальную версию"
+                : "Файл будет собран при скачивании"}
             </p>
           </div>
         </div>
@@ -82,7 +86,10 @@ export function DocumentsPage({
           <div>
             <div className="section-kicker">АКТУАЛЬНЫЕ ДАННЫЕ</div>
             <h2 id="docs-help-title">Состав счёта</h2>
-            <p>Документ формируется на клиенте с учётом последних изменений корзины и реквизитов.</p>
+            <p>
+              Документ формируется на клиенте с учётом последних изменений
+              корзины и реквизитов.
+            </p>
           </div>
         </div>
         <div className="fact-list">
@@ -92,30 +99,26 @@ export function DocumentsPage({
           </div>
           <div className="fact-row">
             <span>Позиций в счёте</span>
-            <strong>{matchedCount} из {order.totalCount}</strong>
+            <strong>
+              {matchedCount} из {order.totalCount}
+            </strong>
           </div>
           <div className="fact-row">
             <span>Сумма к оплате</span>
-            <strong className="invoice-number">{formatMoney(order.totalKopecks)}</strong>
+            <strong className="invoice-number">
+              {formatMoney(order.totalKopecks)}
+            </strong>
           </div>
           <div className="fact-row">
             <span>Статус оплаты</span>
-            <strong className={order.paymentStatus === "paid" ? "text-success" : "text-danger"}>
+            <strong
+              className={
+                order.paymentStatus === "paid" ? "text-success" : "text-danger"
+              }
+            >
               {order.paymentStatus === "paid" ? "Оплачено" : "Не оплачено"}
             </strong>
           </div>
-        </div>
-        <div className="facts-footnote">
-          <Icon name="info" size={14} />
-          {pendingItems.length > 0
-            ? "Pending-позиции не входят в таблицу счёта и итоговую сумму. Они перечисляются отдельным пояснением внизу PDF."
-            : "Все позиции подобраны и включены в расчёт счёта."}
-        </div>
-        <div className="invoice-fallback-row">
-          <span>Нужен исходный учебный образец?</span>
-          <a href={order.invoice.url} download={order.invoice.filename || "invoice-demo.pdf"}>
-            Скачать учебный PDF
-          </a>
         </div>
       </section>
     </>

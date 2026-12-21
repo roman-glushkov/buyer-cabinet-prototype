@@ -42,7 +42,10 @@ export function OrderPage({
     if (!payerDraft.name.trim()) errors.name = "Укажите название покупателя.";
     if (!payerDraft.inn.trim()) errors.inn = "Укажите ИНН.";
     if (!payerDraft.kpp.trim()) errors.kpp = "Укажите КПП.";
-    if (!payerDraft.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerDraft.email.trim())) {
+    if (
+      !payerDraft.email.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerDraft.email.trim())
+    ) {
       errors.email = "Введите корректный email.";
     }
 
@@ -75,12 +78,16 @@ export function OrderPage({
     <label className={`detail-cell ${wide ? "detail-cell-wide" : ""}`}>
       <span>{label}</span>
       <input
-        className={`payer-edit-input ${payerErrors[field] ? "payer-edit-input-error" : ""}`}
+        className={`payer-edit-input ${
+          payerErrors[field] ? "payer-edit-input-error" : ""
+        }`}
         type={type}
         value={payerDraft[field]}
         onChange={(event) => updatePayerField(field, event.target.value)}
         aria-invalid={Boolean(payerErrors[field])}
-        aria-describedby={payerErrors[field] ? `payer-error-${field}` : undefined}
+        aria-describedby={
+          payerErrors[field] ? `payer-error-${field}` : undefined
+        }
       />
       {payerErrors[field] && (
         <small className="payer-field-error" id={`payer-error-${field}`}>
@@ -127,7 +134,10 @@ export function OrderPage({
         <PaymentBadge isPaid={isPaid} />
       </section>
 
-      <section className="summary-grid" aria-label="Сведения о покупателе и заявке">
+      <section
+        className="summary-grid"
+        aria-label="Сведения о покупателе и заявке"
+      >
         <article className="info-card payer-card">
           <div className="card-heading">
             <div className="section-icon section-icon-blue">
@@ -153,10 +163,18 @@ export function OrderPage({
                 </button>
               ) : (
                 <div className="payer-edit-actions">
-                  <button className="payer-save-button" type="button" onClick={savePayer}>
+                  <button
+                    className="payer-save-button"
+                    type="button"
+                    onClick={savePayer}
+                  >
                     Сохранить
                   </button>
-                  <button className="payer-cancel-button" type="button" onClick={cancelPayerEdit}>
+                  <button
+                    className="payer-cancel-button"
+                    type="button"
+                    onClick={cancelPayerEdit}
+                  >
                     Отмена
                   </button>
                 </div>
@@ -199,17 +217,13 @@ export function OrderPage({
                     <Icon name="mail" size={13} /> Электронная почта
                   </span>
                   <strong>
-                    <a href={`mailto:${order.payer.email}`}>{order.payer.email}</a>
+                    <a href={`mailto:${order.payer.email}`}>
+                      {order.payer.email}
+                    </a>
                   </strong>
                 </div>
               </div>
             </>
-          )}
-          {order.payer.isFictional && (
-            <div className="training-note">
-              <Icon name="info" size={14} />
-              <span>{order.payer.note}</span>
-            </div>
           )}
         </article>
 
@@ -235,7 +249,10 @@ export function OrderPage({
                 {matchedCount} из {order.totalCount}
               </strong>
             </div>
-            <div className="mini-progress" aria-label={`Подобрано ${progressPercent}% позиций`}>
+            <div
+              className="mini-progress"
+              aria-label={`Подобрано ${progressPercent}% позиций`}
+            >
               <span style={{ width: `${progressPercent}%` }} />
             </div>
             <div className="fact-row">
@@ -250,12 +267,16 @@ export function OrderPage({
             </div>
           </div>
           <div className="facts-footnote">
-            <Icon name="info" size={14} /> Обработка заявки и оплата — разные этапы.
+            <Icon name="info" size={14} /> Обработка заявки и оплата — разные
+            этапы.
           </div>
         </article>
       </section>
 
-      <section className="panel workflow-panel" aria-labelledby="workflow-title">
+      <section
+        className="panel workflow-panel"
+        aria-labelledby="workflow-title"
+      >
         <div className="panel-heading workflow-heading">
           <div>
             <div className="section-kicker">ВСЁ ПОД КОНТРОЛЕМ</div>
@@ -266,7 +287,11 @@ export function OrderPage({
           </div>
         </div>
 
-        <div className={`workflow-current ${isPaid ? "workflow-current-paid" : ""}`}>
+        <div
+          className={`workflow-current ${
+            isPaid ? "workflow-current-paid" : ""
+          }`}
+        >
           <div className="current-status-icon">
             <Icon name={isPaid ? "check" : currentWorkflow.icon} size={22} />
           </div>
@@ -279,8 +304,8 @@ export function OrderPage({
               {isPaid
                 ? "Платёж по заявке поступил. Спасибо за заказ!"
                 : order.totalCount === 0
-                  ? "В заявке пока нет товарных позиций. Добавьте товары, чтобы продолжить обработку."
-                  : currentWorkflow.description}
+                ? "В заявке пока нет товарных позиций. Добавьте товары, чтобы продолжить обработку."
+                : currentWorkflow.description}
             </p>
           </div>
           <div className="current-status-count">
@@ -308,7 +333,9 @@ export function OrderPage({
                   <span className="step-marker">
                     <Icon name={isComplete ? "check" : step.icon} size={17} />
                   </span>
-                  {index < workflow.length - 1 && <span className="step-line" />}
+                  {index < workflow.length - 1 && (
+                    <span className="step-line" />
+                  )}
                 </div>
                 <div className="step-label">
                   <strong>{step.title}</strong>
@@ -316,8 +343,8 @@ export function OrderPage({
                     {isComplete
                       ? "Завершён"
                       : isCurrent
-                        ? "Вы здесь"
-                        : "Следующий шаг"}
+                      ? "Вы здесь"
+                      : "Следующий шаг"}
                   </span>
                 </div>
               </div>
@@ -333,10 +360,10 @@ export function OrderPage({
             {order.totalCount === 0
               ? "Заявка зарегистрирована, но товарные позиции пока отсутствуют."
               : pendingCount > 0
-                ? "Сейчас специалисты уточняют оставшиеся позиции у поставщиков. Цена и срок отгрузки появятся после подбора."
-                : currentStage === 3
-                  ? "Все позиции подобраны. Счёт доступен для скачивания в разделе «Документы»."
-                  : "Все позиции подобраны. Предложение готово — можно перейти к формированию счёта."}
+              ? "Сейчас специалисты уточняют оставшиеся позиции у поставщиков. Цена и срок отгрузки появятся после подбора."
+              : currentStage === 3
+              ? "Все позиции подобраны. Счёт доступен для скачивания в разделе «Документы»."
+              : "Все позиции подобраны. Предложение готово — можно перейти к формированию счёта."}
           </span>
         </div>
       </section>
