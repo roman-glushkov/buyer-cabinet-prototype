@@ -18,5 +18,12 @@
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "~5.7.2",
     "vite": "^6.0.7"
-  }
+  },
+  "scripts": {
+  "dev": "vite",
+  "build": "vite build",
+  "preview": "vite preview",
+  "sync": "node scripts/sync-order.mjs",
+  "dev:sync": "node scripts/sync-order.mjs && vite"
+}
 }

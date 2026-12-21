@@ -1,26 +1,7 @@
 {
-  "number": "853933",
-  "paymentStatus": "unpaid",
-  "processedCount": 9,
-  "totalCount": 10,
+  "orderNumber": "853933",
   "currency": "RUB",
-  "totalKopecks": 13178600,
-  "payer": {
-    "name": "ООО Учебный покупатель",
-    "inn": "0000000000",
-    "kpp": "000000000",
-    "address": "Учебный адрес, дом 0",
-    "email": "buyer@example.com",
-    "isFictional": true,
-    "note": "Вымышленные учебные реквизиты. Не для реальных платежей."
-  },
-  "invoice": {
-    "number": "DEMO-853933",
-    "filename": "invoice-demo.pdf",
-    "url": "/materials/invoice-demo.pdf",
-    "isTraining": true,
-    "note": "Учебный счёт. Не для реальных платежей."
-  },
+  "paymentStatus": "unpaid",
   "items": [
     {
       "id": 1,
@@ -30,7 +11,6 @@
       "quantity": 8,
       "unit": "шт.",
       "unitPriceKopecks": 203800,
-      "lineTotalKopecks": 1630400,
       "shippingEta": "2-3 рабочих дня после оплаты",
       "status": "matched"
     },
@@ -42,7 +22,6 @@
       "quantity": 32,
       "unit": "шт.",
       "unitPriceKopecks": 90500,
-      "lineTotalKopecks": 2896000,
       "shippingEta": "2-3 рабочих дня после оплаты",
       "status": "matched"
     },
@@ -54,7 +33,6 @@
       "quantity": 12,
       "unit": "шт.",
       "unitPriceKopecks": 41000,
-      "lineTotalKopecks": 492000,
       "shippingEta": "2-3 рабочих дня после оплаты",
       "status": "matched"
     },
@@ -66,7 +44,6 @@
       "quantity": 10,
       "unit": "шт.",
       "unitPriceKopecks": 45500,
-      "lineTotalKopecks": 455000,
       "shippingEta": "2-3 рабочих дня после оплаты",
       "status": "matched"
     },
@@ -78,7 +55,6 @@
       "quantity": 6,
       "unit": "шт.",
       "unitPriceKopecks": 98000,
-      "lineTotalKopecks": 588000,
       "shippingEta": "2-3 рабочих дня после оплаты",
       "status": "matched"
     },
@@ -90,7 +66,6 @@
       "quantity": 14,
       "unit": "шт.",
       "unitPriceKopecks": 26500,
-      "lineTotalKopecks": 371000,
       "shippingEta": "2-3 рабочих дня после оплаты",
       "status": "matched"
     },
@@ -102,7 +77,6 @@
       "quantity": 8,
       "unit": "шт.",
       "unitPriceKopecks": 19000,
-      "lineTotalKopecks": 152000,
       "shippingEta": "2-3 рабочих дня после оплаты",
       "status": "matched"
     },
@@ -114,7 +88,6 @@
       "quantity": 10,
       "unit": "шт.",
       "unitPriceKopecks": 487000,
-      "lineTotalKopecks": 4870000,
       "shippingEta": "5-7 рабочих дней после оплаты",
       "status": "matched"
     },
@@ -126,7 +99,6 @@
       "quantity": 2,
       "unit": "шт.",
       "unitPriceKopecks": 862100,
-      "lineTotalKopecks": 1724200,
       "shippingEta": "5-7 рабочих дней после оплаты",
       "status": "matched"
     },
@@ -138,10 +110,8 @@
       "quantity": 4,
       "unit": "шт.",
       "unitPriceKopecks": null,
-      "lineTotalKopecks": null,
       "shippingEta": null,
       "status": "pending"
     }
-  ],
-  "processingNote": "Девять позиций подобраны, одна ожидает подбора. Статусы и их представление покупателю продумайте самостоятельно."
+  ]
 }
