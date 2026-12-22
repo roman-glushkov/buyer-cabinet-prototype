@@ -272,17 +272,6 @@ export default function App() {
     queueApiMutation(`/api/cart/items/${id}`, "PATCH", { quantity });
   }
 
-  function changePrice(id: number, unitPriceKopecks: number | null) {
-    const nextCart = {
-      ...cart,
-      items: cart.items.map((item) =>
-        item.id === id ? { ...item, unitPriceKopecks } : item
-      ),
-    };
-    commitCart(nextCart);
-    queueApiMutation(`/api/cart/items/${id}`, "PATCH", { unitPriceKopecks });
-  }
-
   function removeItem(id: number) {
     const nextCart = {
       ...cart,
@@ -360,7 +349,6 @@ export default function App() {
           matchedCount={matchedCount}
           progressPercent={progressPercent}
           onQuantityChange={changeQuantity}
-          onPriceChange={changePrice}
           onRemoveItem={removeItem}
           onAddItem={addItem}
           onReset={resetCart}

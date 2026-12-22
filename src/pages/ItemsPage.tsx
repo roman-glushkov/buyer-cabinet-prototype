@@ -14,71 +14,9 @@ interface ItemsPageProps {
   matchedCount: number;
   progressPercent: number;
   onQuantityChange: (id: number, quantity: number) => void;
-  onPriceChange: (id: number, unitPriceKopecks: number | null) => void;
   onRemoveItem: (id: number) => void;
   onAddItem: (clientName: string, quantity: number) => void;
   onReset: () => void;
-}
-
-function PriceEditor({
-  item,
-  onSave,
-}: {
-  item: OrderItem;
-  onSave: (id: number, price: number | null) => void;
-}) {
-  const [value, setValue] = useState(
-    item.unitPriceKopecks === null
-      ? ""
-      : (item.unitPriceKopecks / 100).toFixed(2)
-  );
-
-  useEffect(() => {
-    setValue(
-      item.unitPriceKopecks === null
-        ? ""
-        : (item.unitPriceKopecks / 100).toFixed(2)
-    );
-  }, [item.unitPriceKopecks]);
-
-  function commit() {
-    const normalised = value.trim().replace(",", ".");
-    if (!normalised) {
-      onSave(item.id, null);
-      return;
-    }
-
-    const rubles = Number(normalised);
-    if (Number.isFinite(rubles) && rubles >= 0) {
-      const kopecks = Math.round(rubles * 100);
-      onSave(item.id, kopecks);
-      setValue((kopecks / 100).toFixed(2));
-    } else {
-      setValue(
-        item.unitPriceKopecks === null
-          ? ""
-          : (item.unitPriceKopecks / 100).toFixed(2)
-      );
-    }
-  }
-
-  return (
-    <label className="price-editor">
-      <input
-        aria-label={`Цена за единицу, позиция ${item.id}, в рублях`}
-        className="price-editor-input"
-        type="text"
-        inputMode="decimal"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") event.currentTarget.blur();
-        }}
-      />
-      <span>₽</span>
-    </label>
-  );
 }
 
 function QuantityEditor({
@@ -270,7 +208,6 @@ export function ItemsPage({
   matchedCount,
   progressPercent,
   onQuantityChange,
-  onPriceChange,
   onRemoveItem,
   onAddItem,
   onReset,
@@ -536,11 +473,9 @@ export function ItemsPage({
                         />
                       </td>
                       <td className="numeric-cell price-cell">
-                        {item.status === "matched" ? (
-                          <PriceEditor item={item} onSave={onPriceChange} />
-                        ) : (
-                          "—"
-                        )}
+                        {item.status === "matched"
+                          ? formatMoney(item.unitPriceKopecks)
+                          : "—"}
                       </td>
                       <td className="numeric-cell total-cell">
                         {formatMoney(item.lineTotalKopecks)}
@@ -645,9 +580,6 @@ export function ItemsPage({
                       onChange={onQuantityChange}
                       onRemove={onRemoveItem}
                     />
-                    {item.status === "matched" && (
-                      <PriceEditor item={item} onSave={onPriceChange} />
-                    )}
                   </div>
                 </article>
               ))}
