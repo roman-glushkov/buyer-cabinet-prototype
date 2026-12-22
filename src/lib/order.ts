@@ -1,5 +1,5 @@
 import orderMeta from "../data/order.json";
-import type { Cart, Order, OrderHeader, OrderItem } from "../types";
+import type { Cart, ItemStatus, Order, OrderHeader, OrderItem } from "../types";
 
 export const workflow = [
   {
@@ -52,8 +52,10 @@ export function buildOrder(
         Number.isFinite(item.unitPriceKopecks) &&
         item.unitPriceKopecks >= 0;
 
+      const status: ItemStatus = hasMatchedPrice ? "matched" : "pending";
       return {
         ...item,
+        status,
         lineTotalKopecks: hasMatchedPrice
           ? Math.round(item.quantity * (item.unitPriceKopecks as number))
           : null,

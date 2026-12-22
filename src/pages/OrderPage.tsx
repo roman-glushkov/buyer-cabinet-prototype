@@ -40,8 +40,12 @@ export function OrderPage({
   function savePayer() {
     const errors: PayerErrors = {};
     if (!payerDraft.name.trim()) errors.name = "Укажите название покупателя.";
-    if (!payerDraft.inn.trim()) errors.inn = "Укажите ИНН.";
-    if (!payerDraft.kpp.trim()) errors.kpp = "Укажите КПП.";
+    if (!/^(?:\d{10}|\d{12})$/.test(payerDraft.inn.trim())) {
+      errors.inn = "ИНН должен содержать 10 или 12 цифр.";
+    }
+    if (!/^\d{9}$/.test(payerDraft.kpp.trim())) {
+      errors.kpp = "КПП должен содержать 9 цифр.";
+    }
     if (
       !payerDraft.email.trim() ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerDraft.email.trim())
@@ -287,23 +291,15 @@ export function OrderPage({
           </div>
         </div>
 
-        <div
-          className={`workflow-current ${
-            isPaid ? "workflow-current-paid" : ""
-          }`}
-        >
+        <div className="workflow-current">
           <div className="current-status-icon">
-            <Icon name={isPaid ? "check" : currentWorkflow.icon} size={22} />
+            <Icon name={currentWorkflow.icon} size={22} />
           </div>
           <div className="current-status-copy">
             <span>ТЕКУЩИЙ ЭТАП</span>
-            <strong>
-              {isPaid ? "Оплачено — спасибо за заказ!" : currentWorkflow.title}
-            </strong>
+            <strong>{currentWorkflow.title}</strong>
             <p>
-              {isPaid
-                ? "Платёж по заявке поступил. Спасибо за заказ!"
-                : order.totalCount === 0
+              {order.totalCount === 0
                 ? "В заявке пока нет товарных позиций. Добавьте товары, чтобы продолжить обработку."
                 : currentWorkflow.description}
             </p>
@@ -319,8 +315,8 @@ export function OrderPage({
 
         <div className="stepper" aria-label="Этапы обработки заявки">
           {workflow.map((step, index) => {
-            const isComplete = isPaid || index < currentStage;
-            const isCurrent = !isPaid && index === currentStage;
+            const isComplete = index < currentStage;
+            const isCurrent = index === currentStage;
             return (
               <div
                 className={`step ${isComplete ? "step-complete" : ""} ${
@@ -358,12 +354,12 @@ export function OrderPage({
           </span>
           <span>
             {order.totalCount === 0
-              ? "Заявка зарегистрирована, но товарные позиции пока отсутствуют."
+              ? "Заявка получена. Добавьте товарные позиции, чтобы начать обработку."
               : pendingCount > 0
-              ? "Сейчас специалисты уточняют оставшиеся позиции у поставщиков. Цена и срок отгрузки появятся после подбора."
+              ? "От вас пока не требуется действий: специалисты уточняют оставшиеся позиции у поставщиков. Цена и срок отгрузки появятся после подбора."
               : currentStage === 3
-              ? "Все позиции подобраны. Счёт доступен для скачивания в разделе «Документы»."
-              : "Все позиции подобраны. Предложение готово — можно перейти к формированию счёта."}
+              ? "Счёт сформирован и доступен в разделе «Документы». Статус оплаты отображается отдельно."
+              : "Предложение готово. Следующий шаг — открыть раздел «Документы» и скачать счёт."}
           </span>
         </div>
       </section>

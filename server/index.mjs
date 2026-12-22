@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
 const cartPath = path.join(projectRoot, "src/data/cart.json");
-const orderPath = path.join(projectRoot, "src/data/order.json");
 const port = Number(process.env.PORT ?? 3001);
 const app = express();
 
@@ -27,19 +26,26 @@ async function readJson(filePath) {
 function cleanItem(raw, fallbackId) {
   const quantity = Number(raw.quantity ?? 1);
   const price = raw.unitPriceKopecks;
+  const hasOffer =
+    raw.status === "matched" &&
+    typeof raw.supplierName === "string" &&
+    raw.supplierName.trim().length > 0 &&
+    typeof price === "number" &&
+    Number.isFinite(price) &&
+    price >= 0;
+
   return {
     id: Number.isInteger(Number(raw.id)) ? Number(raw.id) : fallbackId,
     clientName: String(raw.clientName ?? "Новая позиция"),
-    supplierName: typeof raw.supplierName === "string" ? raw.supplierName : null,
-    supplierSku: typeof raw.supplierSku === "string" ? raw.supplierSku : null,
+    supplierName: hasOffer ? raw.supplierName : null,
+    supplierSku:
+      hasOffer && typeof raw.supplierSku === "string" ? raw.supplierSku : null,
     quantity,
     unit: String(raw.unit ?? "шт."),
-    unitPriceKopecks:
-      typeof price === "number" && Number.isFinite(price) && price >= 0
-        ? Math.round(price)
-        : null,
-    shippingEta: typeof raw.shippingEta === "string" ? raw.shippingEta : null,
-    status: raw.status === "matched" ? "matched" : "pending",
+    unitPriceKopecks: hasOffer ? Math.round(price) : null,
+    shippingEta:
+      hasOffer && typeof raw.shippingEta === "string" ? raw.shippingEta : null,
+    status: hasOffer ? "matched" : "pending",
   };
 }
 
@@ -51,7 +57,7 @@ function cleanCart(raw) {
   const items = raw.items
     .filter((item) => item && typeof item === "object")
     .map((item, index) => cleanItem(item, index + 1))
-    .filter((item) => Number.isFinite(item.quantity) && item.quantity > 0);
+    .filter((item) => Number.isSafeInteger(item.quantity) && item.quantity > 0);
 
   const ids = new Set();
   for (const item of items) {
@@ -69,37 +75,8 @@ function cleanCart(raw) {
   };
 }
 
-function buildOrder(cart, header) {
-  const items = cart.items.map((item) => {
-    const lineTotalKopecks =
-      item.status === "matched" && item.unitPriceKopecks !== null
-        ? Math.round(item.quantity * item.unitPriceKopecks)
-        : null;
-    return { ...item, lineTotalKopecks };
-  });
-
-  return {
-    ...header,
-    number: cart.orderNumber,
-    paymentStatus: cart.paymentStatus,
-    processedCount: items.filter((item) => item.status === "matched").length,
-    totalCount: items.length,
-    currency: "RUB",
-    totalKopecks: items.reduce(
-      (total, item) => total + (item.lineTotalKopecks ?? 0),
-      0
-    ),
-    items,
-  };
-}
-
 async function readCart() {
   return cleanCart(await readJson(cartPath));
-}
-
-async function readOrderHeader() {
-  // order.json intentionally stores only payer, invoice and processingNote.
-  return readJson(orderPath);
 }
 
 async function writeCart(cart) {
@@ -108,9 +85,8 @@ async function writeCart(cart) {
   await rename(temporaryPath, cartPath);
 }
 
-async function respondWithCurrentOrder(res, cart, status = 200) {
-  const header = await readOrderHeader();
-  res.status(status).json({ cart, order: buildOrder(cart, header) });
+function respondWithCart(res, cart, status = 200) {
+  res.status(status).json({ cart });
 }
 
 app.get("/api/health", (_req, res) => {
@@ -120,7 +96,7 @@ app.get("/api/health", (_req, res) => {
 app.get("/api/cart", async (_req, res, next) => {
   try {
     const cart = await readCart();
-    await respondWithCurrentOrder(res, cart);
+    return respondWithCart(res, cart);
   } catch (error) {
     next(error);
   }
@@ -130,44 +106,42 @@ app.patch("/api/cart/items/:id", async (req, res, next) => {
   try {
     await serialiseWrite(async () => {
       const id = Number(req.params.id);
-      if (!Number.isInteger(id)) return res.status(400).json({ error: "Некорректный id" });
+      if (!Number.isInteger(id))
+        return res.status(400).json({ error: "Некорректный id" });
 
       const cart = await readCart();
       const index = cart.items.findIndex((item) => item.id === id);
-      if (index < 0) return res.status(404).json({ error: "Позиция не найдена" });
+      if (index < 0)
+        return res.status(404).json({ error: "Позиция не найдена" });
 
       const patch = req.body ?? {};
-      if (Object.hasOwn(patch, "quantity")) {
-        const quantity = Number(patch.quantity);
-        if (!Number.isFinite(quantity)) {
-          return res.status(400).json({ error: "Количество должно быть числом" });
-        }
-        if (quantity <= 0) {
-          cart.items.splice(index, 1);
-          await writeCart(cart);
-          return respondWithCurrentOrder(res, cart);
-        }
-        cart.items[index].quantity = quantity;
+      const unsupportedFields = Object.keys(patch).filter(
+        (field) => field !== "quantity"
+      );
+      if (unsupportedFields.length > 0) {
+        return res.status(400).json({
+          error: "В кабинете покупателя можно менять только количество.",
+        });
+      }
+      if (!Object.hasOwn(patch, "quantity")) {
+        return res.status(400).json({ error: "Укажите новое количество." });
       }
 
-      if (Object.hasOwn(patch, "unitPriceKopecks")) {
-        const price = patch.unitPriceKopecks;
-        if (price !== null && (!Number.isFinite(Number(price)) || Number(price) < 0)) {
-          return res.status(400).json({ error: "Цена должна быть неотрицательной или null" });
-        }
-        cart.items[index].unitPriceKopecks =
-          price === null ? null : Math.round(Number(price));
+      const quantity = Number(patch.quantity);
+      if (!Number.isSafeInteger(quantity)) {
+        return res.status(400).json({
+          error: "Количество должно быть целым числом.",
+        });
+      }
+      if (quantity <= 0) {
+        cart.items.splice(index, 1);
+        await writeCart(cart);
+        return respondWithCart(res, cart);
       }
 
-      if (Object.hasOwn(patch, "status")) {
-        if (patch.status !== "matched" && patch.status !== "pending") {
-          return res.status(400).json({ error: "Недопустимый статус позиции" });
-        }
-        cart.items[index].status = patch.status;
-      }
-
+      cart.items[index].quantity = quantity;
       await writeCart(cart);
-      await respondWithCurrentOrder(res, cart);
+      return respondWithCart(res, cart);
     });
   } catch (error) {
     next(error);
@@ -185,7 +159,7 @@ app.delete("/api/cart/items/:id", async (req, res, next) => {
       }
       cart.items = nextItems;
       await writeCart(cart);
-      await respondWithCurrentOrder(res, cart);
+      return respondWithCart(res, cart);
     });
   } catch (error) {
     next(error);
@@ -196,19 +170,33 @@ app.post("/api/cart/items", async (req, res, next) => {
   try {
     await serialiseWrite(async () => {
       const cart = await readCart();
-      const requested = req.body && typeof req.body === "object" ? req.body : {};
+      const requested =
+        req.body && typeof req.body === "object" ? req.body : {};
       const usedIds = new Set(cart.items.map((item) => item.id));
       let id = Number(requested.id);
       if (!Number.isInteger(id) || usedIds.has(id)) {
         id = Math.max(0, ...usedIds) + 1;
       }
-      const item = cleanItem({ ...requested, id }, id);
-      if (!Number.isFinite(item.quantity) || item.quantity <= 0) {
-        return res.status(400).json({ error: "Количество должно быть больше нуля" });
+      const item = cleanItem(
+        {
+          ...requested,
+          id,
+          supplierName: null,
+          supplierSku: null,
+          unitPriceKopecks: null,
+          shippingEta: null,
+          status: "pending",
+        },
+        id
+      );
+      if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
+        return res
+          .status(400)
+          .json({ error: "Количество должно быть больше нуля" });
       }
       cart.items.push(item);
       await writeCart(cart);
-      await respondWithCurrentOrder(res, cart, 201);
+      return respondWithCart(res, cart, 201);
     });
   } catch (error) {
     next(error);
@@ -221,7 +209,7 @@ app.put("/api/cart", async (req, res, next) => {
     await serialiseWrite(async () => {
       const cart = cleanCart(req.body);
       await writeCart(cart);
-      await respondWithCurrentOrder(res, cart);
+      return respondWithCart(res, cart);
     });
   } catch (error) {
     next(error);
@@ -230,7 +218,11 @@ app.put("/api/cart", async (req, res, next) => {
 
 app.use((error, _req, res, _next) => {
   console.error(error);
-  res.status(500).json({ error: error instanceof Error ? error.message : "Внутренняя ошибка" });
+  res
+    .status(500)
+    .json({
+      error: error instanceof Error ? error.message : "Внутренняя ошибка",
+    });
 });
 
 app.listen(port, () => {

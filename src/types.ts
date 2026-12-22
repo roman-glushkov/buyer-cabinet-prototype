@@ -45,7 +45,6 @@ export interface OrderHeader {
     isTraining: boolean;
     note: string;
   };
-  processingNote: string;
 }
 
 /** Представление позиции для UI. lineTotalKopecks вычисляется buildOrder(). */

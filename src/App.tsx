@@ -17,9 +17,9 @@ import { DocumentsPage } from "./pages/DocumentsPage";
 import { buildOrder, getCurrentStage, getOrderStats } from "./lib/order";
 
 const ROUTES: Route[] = ["order", "items", "documents"];
-const STORAGE_KEY = "buyer-cabinet-cart-v1";
-const PAYER_STORAGE_KEY = "buyer-cabinet-payer-v1";
-const INVOICE_ISSUED_KEY = "buyer-cabinet-invoice-issued-v1";
+const STORAGE_KEY = "buyer-cabinet-cart-v2";
+const PAYER_STORAGE_KEY = "buyer-cabinet-payer-v2";
+const INVOICE_ISSUED_KEY = "buyer-cabinet-invoice-issued-v2";
 const CART_API_ENABLED = import.meta.env.VITE_USE_CART_API === "true";
 const INITIAL_CART = initialCartData as Cart;
 const RESET_CART = resetCartData as Cart;
@@ -319,7 +319,12 @@ export default function App() {
   }
 
   function savePayer(nextPayer: PayerDetails) {
+    const payerChanged = JSON.stringify(payer) !== JSON.stringify(nextPayer);
     setPayer(nextPayer);
+
+    // После изменения реквизитов ранее сформированный PDF уже неактуален.
+    if (payerChanged) resetInvoiceIssued();
+
     try {
       window.localStorage.setItem(PAYER_STORAGE_KEY, JSON.stringify(nextPayer));
     } catch (error) {

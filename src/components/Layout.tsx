@@ -1,10 +1,23 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Icon } from "./Icon";
 
 export type Route = "order" | "items" | "documents";
 type Theme = "light" | "dark";
 
 const THEME_STORAGE_KEY = "buyer-cabinet-theme-v1";
+const APP_STYLE: CSSProperties & {
+  "--warehouse-hero-image": string;
+} = {
+  "--warehouse-hero-image": `url("${
+    import.meta.env.BASE_URL
+  }warehouse-hero.webp")`,
+};
 
 const NAV: { id: Route; label: string }[] = [
   { id: "order", label: "Мои заявки" },
@@ -116,7 +129,7 @@ export function Layout({
   }
 
   return (
-    <div className="app-shell" id="top">
+    <div className="app-shell" id="top" style={APP_STYLE}>
       <div className="topline">
         <div className="container topline-inner">
           <span>

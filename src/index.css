@@ -301,7 +301,7 @@ a:focus-visible {
       rgba(231, 239, 248, 0.22) 70%,
       rgba(23, 39, 59, 0.08) 100%
     ),
-    url("/warehouse-hero.webp");
+    var(--warehouse-hero-image);
   background-size: cover;
   background-position: center, right 48%;
 }
@@ -589,23 +589,6 @@ a:focus-visible {
 .detail-cell-wide {
   grid-column: 1 / -1;
 }
-.training-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 16px;
-  padding: 11px 12px;
-  border: 1px solid #f4e8d0;
-  border-radius: 10px;
-  color: #9a783e;
-  background: #fffaf0;
-  font-size: 10px;
-  line-height: 1.5;
-}
-.training-note svg {
-  flex: 0 0 auto;
-  color: #ca9b4e;
-}
 .fact-list {
   display: flex;
   flex-direction: column;
@@ -758,21 +741,6 @@ a:focus-visible {
 .current-status-count span {
   color: #8496ac;
   font-size: 10px;
-}
-.workflow-current-paid {
-  border-color: #ccebdc;
-  background: linear-gradient(105deg, #effbf5, #fbfffd);
-}
-.workflow-current-paid .current-status-icon {
-  color: #0d9b70;
-  background: #d9f4e7;
-}
-.workflow-current-paid .current-status-copy > span,
-.workflow-current-paid .current-status-copy > strong {
-  color: #07885e;
-}
-.workflow-current-paid .current-status-count strong {
-  color: #0d9b70;
 }
 .stepper {
   display: grid;
@@ -1437,7 +1405,7 @@ a:focus-visible {
         rgba(231, 239, 248, 0.9) 52%,
         rgba(231, 239, 248, 0.48) 100%
       ),
-      url("/warehouse-hero.webp");
+      var(--warehouse-hero-image);
     background-position: center, 65% center;
   }
   .eyebrow {
@@ -1533,10 +1501,6 @@ a:focus-visible {
   }
   .detail-cell > strong {
     font-size: 11px;
-  }
-  .training-note {
-    margin-top: 12px;
-    font-size: 9px;
   }
   .fact-list {
     gap: 11px;
@@ -2132,37 +2096,6 @@ a:focus-visible {
   color: #a32636;
   text-decoration-color: currentColor;
 }
-.price-editor {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--muted);
-  background: var(--surface);
-  font-size: 11px;
-}
-.price-editor:focus-within {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(23, 105, 232, 0.1);
-}
-.price-editor-input {
-  width: 78px;
-  min-width: 0;
-  padding: 6px 0;
-  border: 0;
-  outline: 0;
-  color: var(--ink);
-  background: transparent;
-  text-align: right;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
 .quantity-cell {
   white-space: normal;
 }
@@ -2186,9 +2119,6 @@ a:focus-visible {
 }
 .mobile-edit-row .remove-link {
   margin: 0;
-}
-.mobile-edit-row .price-editor {
-  margin-left: auto;
 }
 .empty-state {
   display: flex;
@@ -2558,26 +2488,6 @@ a:focus-visible {
 .invoice-error svg {
   flex: 0 0 auto;
 }
-.invoice-fallback-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 17px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 10px;
-}
-.invoice-fallback-row a {
-  color: var(--blue);
-  font-weight: 700;
-  text-decoration: none;
-}
-.invoice-fallback-row a:hover {
-  text-decoration: underline;
-}
-
 /* Dark theme tokens and page-wide component overrides */
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -2633,7 +2543,7 @@ html[data-theme="dark"] .hero-main {
       rgba(13, 27, 44, 0.28) 76%,
       rgba(13, 27, 44, 0.12) 100%
     ),
-    url("/warehouse-hero.webp");
+    var(--warehouse-hero-image);
 }
 html[data-theme="dark"] .order-hero h1 {
   color: #f0f5fc;
@@ -2791,8 +2701,7 @@ html[data-theme="dark"] .status-tag-pending {
   color: #abb7c6;
   background: #2a394b;
 }
-html[data-theme="dark"] .qty-stepper,
-html[data-theme="dark"] .price-editor {
+html[data-theme="dark"] .qty-stepper {
   border-color: var(--line);
   background: #142237;
 }
@@ -2804,8 +2713,7 @@ html[data-theme="dark"] .qty-btn:hover {
   color: #fff;
   background: #3979d4;
 }
-html[data-theme="dark"] .qty-value,
-html[data-theme="dark"] .price-editor-input {
+html[data-theme="dark"] .qty-value {
   color: var(--ink);
 }
 html[data-theme="dark"] .remove-link {
@@ -2830,10 +2738,6 @@ html[data-theme="dark"] .current-status-copy p,
 html[data-theme="dark"] .current-status-count span {
   color: #b5c7dd;
 }
-html[data-theme="dark"] .workflow-current-paid {
-  border-color: #265845;
-  background: #19372f;
-}
 html[data-theme="dark"] .workflow-bottom-note {
   border-color: var(--line);
   color: var(--muted);
@@ -2846,13 +2750,7 @@ html[data-theme="dark"] .facts-footnote {
   border-color: var(--line);
   color: var(--muted);
 }
-html[data-theme="dark"] .training-note {
-  border-color: #5b4b2d;
-  color: #e0c27f;
-  background: #342d22;
-}
-html[data-theme="dark"] .invoice-copy p,
-html[data-theme="dark"] .invoice-fallback-row {
+html[data-theme="dark"] .invoice-copy p {
   color: var(--muted);
 }
 html[data-theme="dark"] .download-button {
@@ -2950,10 +2848,6 @@ html[data-theme="dark"] .product-modal-pending-note {
   cursor: wait;
   transform: none;
 }
-html[data-theme="dark"] .invoice-fallback-row {
-  border-color: var(--line);
-}
-
 @media (max-width: 850px) {
   .account-area {
     margin-left: auto;
@@ -3002,9 +2896,6 @@ html[data-theme="dark"] .invoice-fallback-row {
   .mobile-edit-row {
     align-items: flex-start;
   }
-  .mobile-edit-row .price-editor {
-    margin-left: auto;
-  }
   .totals-card {
     margin-top: 14px;
     padding: 17px 15px;
@@ -3020,11 +2911,6 @@ html[data-theme="dark"] .invoice-fallback-row {
   }
   .totals-card-link {
     align-self: flex-end;
-  }
-  .invoice-fallback-row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
   }
   .product-modal-overlay {
     padding: 12px;
