@@ -481,16 +481,18 @@ export function ItemsPage({
                         {formatMoney(item.lineTotalKopecks)}
                       </td>
                       <td className="eta-cell">
-                        {item.shippingEta ? (
-                          <>
-                            <Icon name="truck" size={14} />
-                            <span>{item.shippingEta}</span>
-                          </>
-                        ) : (
-                          <span className="eta-pending">
-                            <Icon name="clock" size={14} /> Уточняется
-                          </span>
-                        )}
+                        <div className="eta-inner">
+                          {item.shippingEta ? (
+                            <>
+                              <Icon name="truck" size={14} />
+                              <span>{item.shippingEta}</span>
+                            </>
+                          ) : (
+                            <span className="eta-pending">
+                              <Icon name="clock" size={14} /> Уточняется
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

@@ -246,9 +246,19 @@ export default function App() {
       });
   }
 
+  function resetInvoiceIssued() {
+    setInvoiceIssued(false);
+    try {
+      window.localStorage.removeItem(INVOICE_ISSUED_KEY);
+    } catch (error) {
+      console.warn("Не удалось сбросить статус формирования счёта:", error);
+    }
+  }
+
   function commitCart(nextCart: Cart) {
     localChangesMade.current = true;
     setCart(nextCart);
+    resetInvoiceIssued();
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextCart));
     } catch (error) {

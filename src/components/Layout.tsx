@@ -33,8 +33,10 @@ export function Layout({
 }) {
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState("");
   const accountRef = useRef<HTMLDivElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -71,6 +73,30 @@ export function Layout({
     };
   }, [accountMenuOpen]);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!mobileNavRef.current?.contains(event.target as Node)) {
+        setMobileNavOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileNavOpen]);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [route]);
+
   function showPlaceholderToast(message: string) {
     setAccountMenuOpen(false);
     setToast(message);
@@ -79,7 +105,14 @@ export function Layout({
   function toggleTheme() {
     setTheme((current) => (current === "dark" ? "light" : "dark"));
     setAccountMenuOpen(false);
-    setToast(theme === "dark" ? "Включена светлая тема" : "Включена тёмная тема");
+    setToast(
+      theme === "dark" ? "Включена светлая тема" : "Включена тёмная тема"
+    );
+  }
+
+  function handleNavigate(next: Route) {
+    setMobileNavOpen(false);
+    onNavigate(next);
   }
 
   return (
@@ -87,10 +120,12 @@ export function Layout({
       <div className="topline">
         <div className="container topline-inner">
           <span>
-            <Icon name="shield" size={14} /> Надёжные поставки для вашего бизнеса
+            <Icon name="shield" size={14} /> Надёжные поставки для вашего
+            бизнеса
           </span>
           <span>
-            Персональный кабинет покупателя <b>·</b> Поддержка: пн–пт, 9:00–18:00
+            Персональный кабинет покупателя <b>·</b> Поддержка: пн–пт,
+            9:00–18:00
           </span>
         </div>
       </div>
@@ -102,7 +137,7 @@ export function Layout({
             href="#/order"
             onClick={(event) => {
               event.preventDefault();
-              onNavigate("order");
+              handleNavigate("order");
             }}
             aria-label="Техноснаб — главная"
           >
@@ -121,18 +156,57 @@ export function Layout({
             {NAV.map((item) => (
               <a
                 key={item.id}
-                className={`nav-link ${route === item.id ? "nav-link-active" : ""}`}
+                className={`nav-link ${
+                  route === item.id ? "nav-link-active" : ""
+                }`}
                 href={`#/${item.id}`}
                 aria-current={route === item.id ? "page" : undefined}
                 onClick={(event) => {
                   event.preventDefault();
-                  onNavigate(item.id);
+                  handleNavigate(item.id);
                 }}
               >
                 {item.label}
               </a>
             ))}
           </nav>
+
+          <div className="mobile-nav-area" ref={mobileNavRef}>
+            <button
+              className="mobile-menu-btn"
+              type="button"
+              aria-label="Открыть меню разделов"
+              aria-haspopup="menu"
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((open) => !open)}
+            >
+              <span className="mobile-menu-bars" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            </button>
+            {mobileNavOpen && (
+              <nav className="mobile-nav" aria-label="Разделы кабинета">
+                {NAV.map((item) => (
+                  <a
+                    key={item.id}
+                    className={`mobile-nav-link ${
+                      route === item.id ? "mobile-nav-link-active" : ""
+                    }`}
+                    href={`#/${item.id}`}
+                    aria-current={route === item.id ? "page" : undefined}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      handleNavigate(item.id);
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            )}
+          </div>
 
           <div className="account-area" ref={accountRef}>
             <button
@@ -150,7 +224,11 @@ export function Layout({
               <Icon name="chevron" size={15} className="account-chevron" />
             </button>
             {accountMenuOpen && (
-              <div className="account-menu" role="menu" aria-label="Меню аккаунта">
+              <div
+                className="account-menu"
+                role="menu"
+                aria-label="Меню аккаунта"
+              >
                 <div className="account-menu-heading">
                   <strong>Учебный покупатель</strong>
                   <span>Демо-аккаунт</span>
@@ -158,14 +236,22 @@ export function Layout({
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => showPlaceholderToast("Профиль доступен в демонстрационном режиме.")}
+                  onClick={() =>
+                    showPlaceholderToast(
+                      "Профиль доступен в демонстрационном режиме."
+                    )
+                  }
                 >
                   <Icon name="user" size={16} /> Профиль
                 </button>
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => showPlaceholderToast("Настройки аккаунта пока доступны как демо-заглушка.")}
+                  onClick={() =>
+                    showPlaceholderToast(
+                      "Настройки аккаунта пока доступны как демо-заглушка."
+                    )
+                  }
                 >
                   <Icon name="receipt" size={16} /> Настройки
                 </button>
@@ -179,14 +265,22 @@ export function Layout({
                     {theme === "dark" ? "☾" : "☼"}
                   </span>
                   {theme === "dark" ? "Светлая тема" : "Тёмная тема"}
-                  <span className={`theme-switch-pill ${theme === "dark" ? "is-on" : ""}`} />
+                  <span
+                    className={`theme-switch-pill ${
+                      theme === "dark" ? "is-on" : ""
+                    }`}
+                  />
                 </button>
                 <div className="account-menu-divider" />
                 <button
                   className="account-menu-logout"
                   type="button"
                   role="menuitem"
-                  onClick={() => showPlaceholderToast("Выход отключён: это демонстрационный кабинет.")}
+                  onClick={() =>
+                    showPlaceholderToast(
+                      "Выход отключён: это демонстрационный кабинет."
+                    )
+                  }
                 >
                   <Icon name="shield" size={16} /> Выйти
                 </button>

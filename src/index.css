@@ -1105,12 +1105,16 @@ a:focus-visible {
   font-weight: 900;
 }
 .eta-cell {
-  display: flex;
-  align-items: center;
-  gap: 7px;
   color: #718198 !important;
   font-size: 10px !important;
   line-height: 1.5 !important;
+  vertical-align: middle;
+}
+
+.eta-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 .eta-cell svg {
   flex: 0 0 auto;
@@ -3133,4 +3137,128 @@ html[data-theme="dark"] .invoice-fallback-row {
   .add-modal-actions .payer-cancel-button {
     width: 100%;
   }
+}
+
+/* ==== Мобильная навигация ==== */
+.mobile-nav-area {
+  display: none;
+  position: relative;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.mobile-menu-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink-soft);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.mobile-menu-btn:hover {
+  border-color: #b6cff4;
+  background: var(--blue-pale);
+}
+
+.mobile-menu-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-menu-bars span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.mobile-nav {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 210px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.mobile-nav-link:hover {
+  color: var(--blue);
+  background: var(--surface-soft);
+}
+
+.mobile-nav-link-active {
+  color: var(--blue);
+  background: var(--blue-pale);
+  font-weight: 800;
+}
+
+@media (max-width: 650px) {
+  .mobile-nav-area {
+    display: block;
+  }
+
+  .account-area {
+    margin-left: 0;
+  }
+
+  .account-chip {
+    padding-left: 10px;
+  }
+}
+
+html[data-theme="dark"] .mobile-menu-btn {
+  border-color: var(--line);
+  color: #b6c7dc;
+  background: #1b2b40;
+}
+
+html[data-theme="dark"] .mobile-menu-btn:hover {
+  border-color: #466c9b;
+  color: #b9d4ff;
+  background: #223b5b;
+}
+
+html[data-theme="dark"] .mobile-nav {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+html[data-theme="dark"] .mobile-nav-link {
+  color: var(--ink-soft);
+}
+
+html[data-theme="dark"] .mobile-nav-link:hover {
+  background: var(--surface-soft);
+}
+
+html[data-theme="dark"] .mobile-nav-link-active {
+  color: var(--blue);
+  background: var(--blue-pale);
 }
